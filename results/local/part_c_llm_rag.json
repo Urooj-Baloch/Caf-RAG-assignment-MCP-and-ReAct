@@ -1,0 +1,123 @@
+[
+  {
+    "id": "C1",
+    "question": "What sandwiches do you serve and how much are they?",
+    "tool": "search",
+    "arguments": {
+      "top_k": 5,
+      "topic": "menu",
+      "query": "sandwiches"
+    },
+    "forced": false,
+    "sources": [
+      "menu_drinks.txt",
+      "menu_food.txt"
+    ],
+    "answer": "The Wandering Kettle serves the following sandwiches:  \n- Ham and comte on baguette - $5.80  \n- Roasted vegetable and hummus - $5.60  \n- Egg salad on milk bread - $4.90  \n- Tuna and cucumber - $5.40  \n\n[source: menu_food.txt]",
+    "citation_problems": [],
+    "says_unavailable": false
+  },
+  {
+    "id": "C2",
+    "question": "Is there anything dairy-free that I can drink?",
+    "tool": "search",
+    "arguments": {
+      "query": "dairy-free drinks",
+      "top_k": 5,
+      "topic": "menu"
+    },
+    "forced": false,
+    "sources": [
+      "menu_drinks.txt",
+      "menu_food.txt"
+    ],
+    "answer": "Yes, dairy-free drinks include Genmaicha ($3.40), Chamomile with honey ($3.50), Yuzu soda ($3.90), Pour-over coffee ($4.40), Cold brew ($4.00), and Refill of the day's coffee ($1.00) [source: menu_drinks.txt].",
+    "citation_problems": [],
+    "says_unavailable": false
+  },
+  {
+    "id": "C3",
+    "question": "What are your opening hours on Saturday?",
+    "tool": "search",
+    "arguments": {
+      "query": "opening hours Saturday",
+      "top_k": 5,
+      "topic": "hours"
+    },
+    "forced": false,
+    "sources": [
+      "hours_access.txt"
+    ],
+    "answer": "Saturday: 9:00 to 22:00 [source: hours_access.txt].",
+    "citation_problems": [],
+    "says_unavailable": false
+  },
+  {
+    "id": "C4",
+    "question": "Can I bring my dog, and is there a water bowl?",
+    "tool": "search",
+    "arguments": {
+      "query": "can i bring a dog",
+      "top_k": 5,
+      "topic": "faq"
+    },
+    "forced": false,
+    "sources": [
+      "faq.txt"
+    ],
+    "answer": "Yes, you can bring your dog to the terrace (not inside the room), and there is a water bowl by the terrace door. [source: faq.txt]",
+    "citation_problems": [],
+    "says_unavailable": false
+  },
+  {
+    "id": "C5",
+    "question": "Do you take card payments, and is there a service charge?",
+    "tool": "search",
+    "arguments": {
+      "query": "card payments service charge",
+      "top_k": 5,
+      "topic": "faq"
+    },
+    "forced": false,
+    "sources": [
+      "faq.txt"
+    ],
+    "answer": "We take contactless cards and QR payment apps, and there is no service charge. [source: faq.txt]",
+    "citation_problems": [],
+    "says_unavailable": false
+  },
+  {
+    "id": "C6",
+    "question": "Do you offer home delivery?",
+    "tool": "search",
+    "arguments": {
+      "query": "home delivery",
+      "top_k": 5,
+      "topic": "faq"
+    },
+    "forced": false,
+    "sources": [
+      "faq.txt"
+    ],
+    "answer": "I don't have that information in the café's documents. The café's documents mention takeaway options (paper cups, 50 cents discount for reusable containers) but do not specify home delivery services. [source: faq.txt]",
+    "citation_problems": [],
+    "says_unavailable": true
+  },
+  {
+    "id": "C7",
+    "question": "Is the café wheelchair accessible?",
+    "tool": "search",
+    "arguments": {
+      "query": "wheelchair accessible",
+      "top_k": 5,
+      "topic": "faq"
+    },
+    "forced": false,
+    "sources": [
+      "faq.txt"
+    ],
+    "answer": "I don't have that information in the café's documents. The café's documents mention details about children's facilities, animals, workspaces, power outlets, and payment methods, but none address wheelchair accessibility.",
+    "citation_problems": [],
+    "says_unavailable": true
+  }
+]

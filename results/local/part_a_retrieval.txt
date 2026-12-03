@@ -1,0 +1,124 @@
+==============================================================================
+PART A - RAG retrieval evaluation
+==============================================================================
+Embedding backend: e5 (intfloat/multilingual-e5-small)
+
+[1-3] Load documents -> embed -> store in ChromaDB
+  loaded 7 files (10371 chars)
+  baseline collection: 7 documents (one per file)
+  chunked  collection: 35 chunks (one per section, with metadata)
+  each text becomes a 384-dimensional vector; ChromaDB ranks by cosine distance (smaller = closer)
+
+[4] Retrieval tests with BASELINE (whole files), top-K = 3
+
+  A1: What time do you close on Friday?   (answer should be in hours_access.txt)
+     RELEVANT   d=0.199  hours_access.txt (whole file)  [1277 chars]
+     not relev. d=0.208  staff_handbook.txt (whole file)  [1693 chars]
+     not relev. d=0.213  menu_food.txt (whole file)  [1199 chars]
+
+  A2: Do you have oat milk?   (answer should be in allergens.txt)
+     RELEVANT   d=0.194  allergens.txt (whole file)  [1618 chars]
+     not relev. d=0.214  menu_drinks.txt (whole file)  [1397 chars]
+     not relev. d=0.215  menu_food.txt (whole file)  [1199 chars]
+
+  A3: How much is a flat white?   (answer should be in menu_drinks.txt)
+     RELEVANT   d=0.218  menu_drinks.txt (whole file)  [1397 chars]
+     not relev. d=0.226  faq.txt (whole file)  [1642 chars]
+     not relev. d=0.230  menu_food.txt (whole file)  [1199 chars]
+
+  A4: Where can I leave my bike?   (answer should be in hours_access.txt)
+     RELEVANT   d=0.166  hours_access.txt (whole file)  [1277 chars]
+     not relev. d=0.212  story.txt (whole file)  [1545 chars]
+     not relev. d=0.220  menu_food.txt (whole file)  [1199 chars]
+
+  A5: Can I bring my dog?   (answer should be in faq.txt)
+     RELEVANT   d=0.217  faq.txt (whole file)  [1642 chars]
+     not relev. d=0.235  allergens.txt (whole file)  [1618 chars]
+     not relev. d=0.243  menu_drinks.txt (whole file)  [1397 chars]
+
+  A6: Is there any peanut in the kitchen?   (answer should be in allergens.txt)
+     RELEVANT   d=0.177  allergens.txt (whole file)  [1618 chars]
+     not relev. d=0.208  menu_food.txt (whole file)  [1199 chars]
+     not relev. d=0.222  faq.txt (whole file)  [1642 chars]
+
+  A7: How do I connect to the wifi?   (answer should be in faq.txt)
+     RELEVANT   d=0.221  faq.txt (whole file)  [1642 chars]
+     not relev. d=0.229  allergens.txt (whole file)  [1618 chars]
+     not relev. d=0.230  menu_drinks.txt (whole file)  [1397 chars]
+
+  A8: How long is a staff break?   (answer should be in staff_handbook.txt)
+     RELEVANT   d=0.197  staff_handbook.txt (whole file)  [1693 chars]
+     not relev. d=0.217  menu_drinks.txt (whole file)  [1397 chars]
+     not relev. d=0.225  faq.txt (whole file)  [1642 chars]
+
+[5] IMPROVEMENT: chunk per section + metadata
+
+  A1: What time do you close on Friday?
+     RELEVANT   d=0.163  hours_access.txt / When We Are Open  [477 chars]
+     not relev. d=0.170  faq.txt / Can I Stay And Work?  [320 chars]
+     not relev. d=0.180  staff_handbook.txt / Shifts  [329 chars]
+
+  A2: Do you have oat milk?
+     RELEVANT   d=0.144  allergens.txt / Without Milk  [429 chars]
+     not relev. d=0.193  menu_drinks.txt / Tea And Other Things  [522 chars]
+     not relev. d=0.193  allergens.txt / Please Tell Us  [197 chars]
+
+  A3: How much is a flat white?
+     RELEVANT   d=0.190  menu_drinks.txt / Espresso Bar  [495 chars]
+     not relev. d=0.209  staff_handbook.txt / Opening  [603 chars]
+     not relev. d=0.220  menu_food.txt / Pastry Case  [483 chars]
+
+  A4: Where can I leave my bike?
+     RELEVANT   d=0.154  hours_access.txt / Parking And Bicycles  [358 chars]
+     not relev. d=0.180  hours_access.txt / Where We Are  [256 chars]
+     not relev. d=0.185  story.txt / The Neighbourhood  [378 chars]
+
+  A5: Can I bring my dog?
+     RELEVANT   d=0.171  faq.txt / Animals  [234 chars]
+     not relev. d=0.197  faq.txt / Children  [175 chars]
+     not relev. d=0.200  faq.txt / Can I Stay And Work?  [320 chars]
+
+  A6: Is there any peanut in the kitchen?
+     RELEVANT   d=0.155  allergens.txt / Nuts  [310 chars]
+     not relev. d=0.178  allergens.txt / A Note On The Kitchen  [249 chars]
+     not relev. d=0.181  allergens.txt / Please Tell Us  [197 chars]
+
+  A7: How do I connect to the wifi?
+     RELEVANT   d=0.173  faq.txt / Is There Wireless Internet?  [215 chars]
+     not relev. d=0.217  staff_handbook.txt / Opening  [603 chars]
+     not relev. d=0.219  staff_handbook.txt / What To Wear  [181 chars]
+
+  A8: How long is a staff break?
+     RELEVANT   d=0.137  staff_handbook.txt / Shifts  [329 chars]
+     not relev. d=0.174  faq.txt / Can I Stay And Work?  [320 chars]
+     not relev. d=0.186  staff_handbook.txt / Closing  [441 chars]
+  * oracle = the topic filter is chosen from the known answer; it is an upper bound,
+    in the agent the LLM has to choose the topic itself.
+
+[6] BEFORE / AFTER comparison (8 questions)
+  config                                 | top1_correct      | hit@1             | hit@3             | MRR               | avg_context_chars
+  baseline (whole file) k=3              | 8/8               | -                 | 8/8               | 1.0               | 4393             
+  chunked k=3                            | 8/8               | -                 | 8/8               | 1.0               | 1053             
+  chunked k=1                            | 8/8               | 8/8               | -                 | 1.0               | 356              
+  chunked k=3 + topic filter (oracle*)   | 8/8               | -                 | 8/8               | 1.0               | 929              
+  (avg_context_chars = text handed to the LLM per question; smaller = less noise/cost)
+
+[7] Semantic search vs EXACT keyword matching
+
+  Query: "Where can my puppy wait while I have a coffee?"
+    words shared between query and the answer text: none
+    keyword search -> menu_drinks.txt / Brewed Coffee (matched words: ['coffee'])   correct: False
+    vector search  -> faq.txt / Animals d=0.177   correct: True
+
+  Query: "Is there anywhere to charge my laptop?"
+    words shared between query and the answer text: none
+    keyword search -> allergens.txt / Without Milk (matched words: ['charge'])   correct: False
+    vector search  -> hours_access.txt / Parking And Bicycles d=0.180   correct: False
+
+  Query: "Can a vegetarian eat here?"
+    words shared between query and the answer text: none
+    keyword search -> NO MATCH AT ALL   correct: False
+    vector search  -> allergens.txt / Without Milk d=0.182   correct: False
+
+  Queries where vector search was right and keyword search was wrong: 1/3
+  Use one of those as the 'semantic search' example in the report (only if it appears above).

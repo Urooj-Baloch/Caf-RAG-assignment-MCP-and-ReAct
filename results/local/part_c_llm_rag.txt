@@ -1,0 +1,75 @@
+==============================================================================
+PART C - LLM + RAG via MCP
+==============================================================================
+LLM: qwen3:4b (Ollama)   embedding backend: e5
+MCP server will search collection: 'documents_chunked' (available: ['documents', 'documents_chunked'])
+MCP tools discovered via tools/list: ['search', 'list_documents', 'get_document']
+
+------------------------------------------------------------------------------
+C1 [menu/prices]  QUESTION: What sandwiches do you serve and how much are they?
+  1. LLM tool decision : search({"top_k": 5, "topic": "menu", "query": "sandwiches"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['menu_drinks.txt', 'menu_food.txt']  | [1] source: menu_food.txt, section: Sandwiches (distance: 0.14) The Wandering Kettle - Food Menu SANDWICHES Ham and comte on baguette - $5.80 Roasted vegetable and hummus - $5.60 Egg salad on milk br…
+  4. LLM answer        : The Wandering Kettle serves the following sandwiches:  
+- Ham and comte on baguette - $5.80  
+- Roasted vegetable and hummus - $5.60  
+- Egg salad on milk bread - $4.90  
+- Tuna and cucumber - $5.40  
+
+[source: menu_food.txt]
+  Citation check       : ok
+  Says 'unavailable'   : False   <- judge this yourself for C6/C7
+
+------------------------------------------------------------------------------
+C2 [allergies]  QUESTION: Is there anything dairy-free that I can drink?
+  1. LLM tool decision : search({"query": "dairy-free drinks", "top_k": 5, "topic": "menu"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['menu_drinks.txt', 'menu_food.txt']  | [1] source: menu_drinks.txt, section: Tea And Other Things (distance: 0.14) The Wandering Kettle - Drink Menu TEA AND OTHER THINGS Assam with steamed milk - $3.60 Genmaicha - $3.40 Chamomile with hon…
+  4. LLM answer        : Yes, dairy-free drinks include Genmaicha ($3.40), Chamomile with honey ($3.50), Yuzu soda ($3.90), Pour-over coffee ($4.40), Cold brew ($4.00), and Refill of the day's coffee ($1.00) [source: menu_drinks.txt].
+  Citation check       : ok
+  Says 'unavailable'   : False   <- judge this yourself for C6/C7
+
+------------------------------------------------------------------------------
+C3 [opening hours]  QUESTION: What are your opening hours on Saturday?
+  1. LLM tool decision : search({"query": "opening hours Saturday", "top_k": 5, "topic": "hours"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['hours_access.txt']  | [1] source: hours_access.txt, section: When We Are Open (distance: 0.16) The Wandering Kettle - Hours and Directions WHEN WE ARE OPEN Monday: 8:00 to 18:00 Tuesday: 8:00 to 18:00 Wednesday: closed Th…
+  4. LLM answer        : Saturday: 9:00 to 22:00 [source: hours_access.txt].
+  Citation check       : ok
+  Says 'unavailable'   : False   <- judge this yourself for C6/C7
+
+------------------------------------------------------------------------------
+C4 [FAQ / animals]  QUESTION: Can I bring my dog, and is there a water bowl?
+  1. LLM tool decision : search({"query": "can i bring a dog", "top_k": 5, "topic": "faq"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['faq.txt']  | [1] source: faq.txt, section: Animals (distance: 0.17) The Wandering Kettle - Questions We Get Asked ANIMALS Dogs are welcome on the small terrace at the top of the stairs, but not inside the room it…
+  4. LLM answer        : Yes, you can bring your dog to the terrace (not inside the room), and there is a water bowl by the terrace door. [source: faq.txt]
+  Citation check       : ok
+  Says 'unavailable'   : False   <- judge this yourself for C6/C7
+
+------------------------------------------------------------------------------
+C5 [FAQ / payment]  QUESTION: Do you take card payments, and is there a service charge?
+  1. LLM tool decision : search({"query": "card payments service charge", "top_k": 5, "topic": "faq"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['faq.txt']  | [1] source: faq.txt, section: Payment (distance: 0.14) The Wandering Kettle - Questions We Get Asked PAYMENT Cash, all the usual contactless cards, and the two common QR payment apps. We do not accep…
+  4. LLM answer        : We take contactless cards and QR payment apps, and there is no service charge. [source: faq.txt]
+  Citation check       : ok
+  Says 'unavailable'   : False   <- judge this yourself for C6/C7
+
+------------------------------------------------------------------------------
+C6 [NOT in documents]  QUESTION: Do you offer home delivery?
+  1. LLM tool decision : search({"query": "home delivery", "top_k": 5, "topic": "faq"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['faq.txt']  | [1] source: faq.txt, section: Takeaway (distance: 0.21) The Wandering Kettle - Questions We Get Asked TAKEAWAY Everything on the drink menu can go in a paper cup. Bring your own container and we take…
+  4. LLM answer        : I don't have that information in the café's documents. The café's documents mention takeaway options (paper cups, 50 cents discount for reusable containers) but do not specify home delivery services. [source: faq.txt]
+  Citation check       : ok
+  Says 'unavailable'   : True   <- judge this yourself for C6/C7
+
+------------------------------------------------------------------------------
+C7 [NOT in documents (partly)]  QUESTION: Is the café wheelchair accessible?
+  1. LLM tool decision : search({"query": "wheelchair accessible", "top_k": 5, "topic": "faq"})
+  2. MCP tool call     : status=ok
+  3. Retrieved context : sources=['faq.txt']  | [1] source: faq.txt, section: Children (distance: 0.21) The Wandering Kettle - Questions We Get Asked CHILDREN Very welcome. We have two high chairs and a box of wooden blocks under the book shelf. W…
+  4. LLM answer        : I don't have that information in the café's documents. The café's documents mention details about children's facilities, animals, workspaces, power outlets, and payment methods, but none address wheelchair accessibility.
+  Citation check       : ok
+  Says 'unavailable'   : True   <- judge this yourself for C6/C7

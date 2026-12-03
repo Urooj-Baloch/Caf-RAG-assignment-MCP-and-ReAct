@@ -1,0 +1,50 @@
+{
+  "backend": "e5",
+  "summaries": [
+    {
+      "config": "baseline (whole file) k=3",
+      "top1_correct": "8/8",
+      "hit@3": "8/8",
+      "MRR": 1.0,
+      "avg_context_chars": 4393
+    },
+    {
+      "config": "chunked k=3",
+      "top1_correct": "8/8",
+      "hit@3": "8/8",
+      "MRR": 1.0,
+      "avg_context_chars": 1053
+    },
+    {
+      "config": "chunked k=1",
+      "top1_correct": "8/8",
+      "hit@1": "8/8",
+      "MRR": 1.0,
+      "avg_context_chars": 356
+    },
+    {
+      "config": "chunked k=3 + topic filter (oracle*)",
+      "top1_correct": "8/8",
+      "hit@3": "8/8",
+      "MRR": 1.0,
+      "avg_context_chars": 929
+    }
+  ],
+  "semantic": [
+    {
+      "query": "Where can my puppy wait while I have a coffee?",
+      "keyword_correct": false,
+      "vector_correct": true
+    },
+    {
+      "query": "Is there anywhere to charge my laptop?",
+      "keyword_correct": false,
+      "vector_correct": false
+    },
+    {
+      "query": "Can a vegetarian eat here?",
+      "keyword_correct": false,
+      "vector_correct": false
+    }
+  ]
+}

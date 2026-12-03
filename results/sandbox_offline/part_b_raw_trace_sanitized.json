@@ -1,0 +1,267 @@
+[
+  {
+    "direction": "client -> server",
+    "label": "initialize",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "raw-client",
+          "version": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "direction": "server -> client",
+    "label": "initialize",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "prompts": {
+            "listChanged": false
+          },
+          "resources": {
+            "listChanged": false,
+            "subscribe": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "protocolVersion": "2025-06-18",
+        "serverInfo": {
+          "name": "rag-search-server",
+          "version": ""
+        }
+      }
+    }
+  },
+  {
+    "direction": "client -> server",
+    "label": "initialized",
+    "message": {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized"
+    }
+  },
+  {
+    "direction": "client -> server",
+    "label": "tools/list",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/list",
+      "params": {}
+    }
+  },
+  {
+    "direction": "server -> client",
+    "label": "tools/list",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "description": "\n    Search the documents of a cafe called The Wandering Kettle.\n\n    Use this to answer questions about the menu, prices, opening hours,\n    location, wifi and…[606 more chars]",
+            "inputSchema": {
+              "properties": {
+                "query": {
+                  "title": "Query",
+                  "type": "string"
+                },
+                "top_k": {
+                  "default": 5,
+                  "title": "Top K",
+                  "type": "integer"
+                },
+                "topic": {
+                  "default": "",
+                  "title": "Topic",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ],
+              "type": "object",
+              "title": "searchArguments"
+            },
+            "name": "search",
+            "outputSchema": {
+              "properties": {
+                "result": {
+                  "title": "Result",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "result"
+              ],
+              "type": "object",
+              "title": "searchOutput"
+            }
+          },
+          {
+            "description": "\n    List the names of the document files that can be searched.\n\n    Use this when the question is about what information is available,\n    not about the conten…[82 more chars]",
+            "inputSchema": {
+              "properties": {},
+              "type": "object",
+              "title": "list_documentsArguments"
+            },
+            "name": "list_documents",
+            "outputSchema": {
+              "properties": {
+                "result": {
+                  "title": "Result",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "result"
+              ],
+              "type": "object",
+              "title": "list_documentsOutput"
+            }
+          },
+          {
+            "description": "\n    Return one document file in full, by its exact file name.\n\n    Use this when the file name is already known, for example from\n    list_documents. To find s…[151 more chars]",
+            "inputSchema": {
+              "properties": {
+                "name": {
+                  "title": "Name",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object",
+              "title": "get_documentArguments"
+            },
+            "name": "get_document",
+            "outputSchema": {
+              "properties": {
+                "result": {
+                  "title": "Result",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "result"
+              ],
+              "type": "object",
+              "title": "get_documentOutput"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "direction": "client -> server",
+    "label": "tools/call search",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "search",
+        "arguments": {
+          "query": "Can I bring my dog?",
+          "top_k": 2
+        }
+      }
+    }
+  },
+  {
+    "direction": "server -> client",
+    "label": "tools/call search",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "text": "[1] source: faq.txt, section: Children (distance: 0.86)\nThe Wandering Kettle - Questions We Get Asked\nCHILDREN\n\nVery welcome. We have two high chairs and a box …[330 more chars]",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "[1] source: faq.txt, section: Children (distance: 0.86)\nThe Wandering Kettle - Questions We Get Asked\nCHILDREN\n\nVery welcome. We have two high chairs and a box …[330 more chars]"
+        }
+      }
+    }
+  },
+  {
+    "direction": "client -> server",
+    "label": "tools/call list_documents",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "list_documents",
+        "arguments": {}
+      }
+    }
+  },
+  {
+    "direction": "server -> client",
+    "label": "tools/call list_documents",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "text": "allergens.txt\nfaq.txt\nhours_access.txt\nmenu_drinks.txt\nmenu_food.txt\nstaff_handbook.txt\nstory.txt",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "result": "allergens.txt\nfaq.txt\nhours_access.txt\nmenu_drinks.txt\nmenu_food.txt\nstaff_handbook.txt\nstory.txt"
+        }
+      }
+    }
+  },
+  {
+    "direction": "client -> server",
+    "label": "tools/call error",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "no_such_tool",
+        "arguments": {}
+      }
+    }
+  },
+  {
+    "direction": "server -> client",
+    "label": "tools/call error",
+    "message": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "text": "Unknown tool: no_such_tool",
+            "type": "text"
+          }
+        ],
+        "isError": true
+      }
+    }
+  }
+]

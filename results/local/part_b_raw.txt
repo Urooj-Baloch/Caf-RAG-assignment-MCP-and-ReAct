@@ -1,0 +1,28 @@
+Embedding backend: e5 (intfloat/multilingual-e5-small)
+
+==============================================================================
+RAW JSON-RPC (no SDK): every line below really crosses the pipe
+==============================================================================
+
+1. initialize (handshake: agree on protocol version + capabilities)
+  client -> server: {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "raw-client", "version": "0.1"}}}
+  server -> client: {"jsonrpc": "2.0", "id": 1, "result": {"capabilities": {"prompts": {"listChanged": false}, "resources": {"listChanged": false, "subscribe": false}, "tools": {"listChanged": false}}, "protocolVersion": "2025-06-18", "serverInfo": {"name": "rag-search-server", "version": ""}}}
+
+2. notifications/initialized (a notification: no id, no reply)
+  client -> server: {"jsonrpc": "2.0", "method": "notifications/initialized"}
+
+3. tools/list (DISCOVERY: what can this server do?)
+  client -> server: {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}}
+  server -> client: {"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"description": "\nSearch the documents of a cafe called The Wandering Kettle.\n\nUse this to answer questions about the menu, prices, opening hours,\nlocation, wifi and power socke…[554 more chars]", "inputSchema": {"properties": {"query": {"title": "Query", "type": "string"}, "top_k": {"default": 5, "title": "Top K", "type": "integer"}, "topic": {"default": "", "title": "Topic", "type": "string"}}, "required": ["query"], "type": "object", "title": "searchArguments"}, "name": "search", "outputSchema": {"properties": {"result": {"title": "Result", "type": "string"}}, "required": ["result"], "type": "object", "title": "searchOutput"}}, {"description": "\nList the names of the document files that can be searched.\n\nUse this when the question is about what information is available,\nnot about the contents of the ca…[58 more chars]", "inputSchema": {"properties": {}, "type": "object", "title": "list_documentsArguments"}, "name": "list_documents", "outputSchema": {"properties": {"result": {"title": "Result", "type": "string"}}, "required": ["result"], "type": "object", "title": "list_documentsOutput"}}, {"description": "\nReturn one document file in full, by its exact file name.\n\nUse this when the file name is already known, for example from\nlist_documents. To find something by …[119 more chars]", "inputSchema": {"properties": {"name": {"title": "Name", "type": "string"}}, "required": ["name"], "type": "object", "title": "get_documentArguments"}, "name": "get_document", "outputSchema": {"properties": {"result": {"title": "Result", "type": "string"}}, "required": ["result"], "type": "object", "title": "get_documentOutput"}}]}}
+
+4. tools/call search (INVOCATION: run a tool by name)
+  client -> server: {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "search", "arguments": {"query": "Can I bring my dog?", "top_k": 2}}}
+  server -> client: {"jsonrpc": "2.0", "id": 3, "result": {"content": [{"text": "[1] source: faq.txt, section: Animals (distance: 0.17)\nThe Wandering Kettle - Questions We Get Asked\nANIMALS\n\nDogs are welcome on the small terrace at the top o…[363 more chars]", "type": "text"}], "isError": false, "structuredContent": {"result": "[1] source: faq.txt, section: Animals (distance: 0.17)\nThe Wandering Kettle - Questions We Get Asked\nANIMALS\n\nDogs are welcome on the small terrace at the top o…[363 more chars]"}}}
+
+5. tools/call list_documents (a second tool, no arguments)
+  client -> server: {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "list_documents", "arguments": {}}}
+  server -> client: {"jsonrpc": "2.0", "id": 4, "result": {"content": [{"text": "allergens.txt\nfaq.txt\nhours_access.txt\nmenu_drinks.txt\nmenu_food.txt\nstaff_handbook.txt\nstory.txt", "type": "text"}], "isError": false, "structuredContent": {"result": "allergens.txt\nfaq.txt\nhours_access.txt\nmenu_drinks.txt\nmenu_food.txt\nstaff_handbook.txt\nstory.txt"}}}
+
+6. tools/call with an unknown tool name (what an error looks like)
+  client -> server: {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}}
+  server -> client: {"jsonrpc": "2.0", "id": 5, "result": {"content": [{"text": "Unknown tool: no_such_tool", "type": "text"}], "isError": true}}

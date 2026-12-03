@@ -1,0 +1,161 @@
+!! OFFLINE DEMO: scripted LLM decisions + keyword-hash test embedder. This verifies the agent loop and MCP plumbing only; it is NOT evidence of real LLM behaviour or real retrieval quality. !!
+
+==============================================================================
+SCENARIO 1 - challenge question, three dependent/complementary tool calls, then stop
+==============================================================================
+QUESTION: I'm planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?
+
+--- Iteration 1 [tool_calls] ---
+THOUGHT/DECISION : Thought: first find out whether there is outdoor seating and what the pet rules are.
+ACTION           : search({"query": "outdoor terrace pets animals", "topic": "faq"})  -> status=ok
+OBSERVATION      : [1] source: faq.txt, section: Animals (distance: 0.65) The Wandering Kettle - Questions We Get Asked ANIMALS Dogs are welcome on the small terrace at the top of the stairs, but not inside the room itself. There is a wat…
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 2 [tool_calls] ---
+THOUGHT/DECISION : Thought: the animal rules are known; next I need the food options.
+ACTION           : search({"query": "food options menu sandwiches pastries"})  -> status=ok
+OBSERVATION      : [1] source: menu_food.txt, section: Sandwiches (distance: 0.70) The Wandering Kettle - Food Menu SANDWICHES Ham and comte on baguette - $5.80 Roasted vegetable and hummus - $5.60 Egg salad on milk bread - $4.90 Tuna and…
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 3 [tool_calls] ---
+THOUGHT/DECISION : Thought: finally the allergy considerations.
+ACTION           : search({"query": "allergy nuts dairy gluten", "topic": "allergy"})  -> status=ok
+OBSERVATION      : [1] source: allergens.txt, section: Without Wheat (distance: 0.77) The Wandering Kettle - Ingredients and Dietary Notes WITHOUT WHEAT We have no gluten free bread. The rice porridge and the soup of the day are usually s…
+NEXT             : LLM stops and answers (evidence judged sufficient)
+
+--- Iteration 4 [final_answer] ---
+THOUGHT/DECISION : (model emitted no reasoning text)
+LLM REPLY        : CONFIRMED: - Dogs are welcome on the small terrace (not inside); assistance animals are welcome anywhere. [source: faq.txt] - Food: plates, sandwiches and pastries are on the menu. [source: menu_food.txt] - Allergy note…
+APPLICATION NOTE : LLM judged the evidence sufficient and stopped
+
+STOP REASON: final_answer   steps used: 4   successful tool calls: 3
+SOURCES RETRIEVED: allergens.txt, faq.txt, menu_drinks.txt, menu_food.txt
+ANSWER FORMAT OK (CONFIRMED/NOT CONFIRMED): True
+CITATION CHECK: all cited files were retrieved
+
+FINAL ANSWER:
+CONFIRMED:
+- Dogs are welcome on the small terrace (not inside); assistance animals are welcome anywhere. [source: faq.txt]
+- Food: plates, sandwiches and pastries are on the menu. [source: menu_food.txt]
+- Allergy notes: tell the register before ordering; the kitchen cannot rule out traces. [source: allergens.txt]
+NOT CONFIRMED:
+- Whether cats are allowed. The documents mention dogs and assistance animals only.
+- Whether the terrace has seating for guests.
+
+==============================================================================
+SCENARIO 2 - robustness: invalid tool, malformed JSON, missing argument, duplicate call, then recovery
+==============================================================================
+QUESTION: I'm planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?
+
+--- Iteration 1 [tool_calls] ---
+THOUGHT/DECISION : Thought: look for the terrace.
+ACTION           : searh({"query": "terrace"})  -> status=invalid_tool
+OBSERVATION      : ERROR: there is no tool named 'searh'. Available tools: search, list_documents, get_document.
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 2 [tool_calls] ---
+THOUGHT/DECISION : Thought: retry.
+ACTION           : search("{query: terrace")  -> status=malformed_arguments
+OBSERVATION      : ERROR: could not use the arguments for 'search': arguments are not valid JSON (Expecting property name enclosed in double quotes). Call it again with a valid JSON object.
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 3 [tool_calls] ---
+THOUGHT/DECISION : Thought: retry again.
+ACTION           : search({"top_k": 3})  -> status=invalid_arguments
+OBSERVATION      : ERROR: invalid arguments for 'search': missing required argument 'query'. Required: ['query']. Fix the arguments and call it again.
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 4 [tool_calls] ---
+THOUGHT/DECISION : Thought: valid call ('2' is coerced to 2).
+ACTION           : search({"query": "terrace animals", "top_k": 2})  -> status=ok
+OBSERVATION      : [1] source: faq.txt, section: Animals (distance: 0.50) The Wandering Kettle - Questions We Get Asked ANIMALS Dogs are welcome on the small terrace at the top of the stairs, but not inside the room itself. There is a wat…
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 5 [tool_calls] ---
+THOUGHT/DECISION : Thought: (duplicate of the previous call).
+ACTION           : search({"query": "Terrace animals", "top_k": 2})  -> status=duplicate
+OBSERVATION      : NOTE: you already made this exact call and the result is above. Use a different query, or give the final answer if you have enough.
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 6 [tool_calls] ---
+THOUGHT/DECISION : Thought: now allergies.
+ACTION           : search({"query": "allergy", "topic": "allergy"})  -> status=ok
+OBSERVATION      : [1] source: allergens.txt, section: Nuts (distance: 0.85) The Wandering Kettle - Ingredients and Dietary Notes NUTS Almond croissants are made with almond paste and are handled on the same surface as the other pastries.…
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 7 [tool_calls] ---
+THOUGHT/DECISION : Thought: and the food options.
+ACTION           : search({"query": "food menu", "topic": "menu"})  -> status=ok
+OBSERVATION      : [1] source: menu_food.txt, section: Sandwiches (distance: 0.81) The Wandering Kettle - Food Menu SANDWICHES Ham and comte on baguette - $5.80 Roasted vegetable and hummus - $5.60 Egg salad on milk bread - $4.90 Tuna and…
+NEXT             : LLM stops and answers (evidence judged sufficient)
+
+--- Iteration 8 [final_answer] ---
+THOUGHT/DECISION : (model emitted no reasoning text)
+LLM REPLY        : CONFIRMED: - Dogs are welcome on the small terrace (not inside); assistance animals are welcome anywhere. [source: faq.txt] - Food: plates, sandwiches and pastries are on the menu. [source: menu_food.txt] - Allergy note…
+APPLICATION NOTE : LLM judged the evidence sufficient and stopped
+
+STOP REASON: final_answer   steps used: 8   successful tool calls: 3
+SOURCES RETRIEVED: allergens.txt, faq.txt, hours_access.txt, menu_drinks.txt, menu_food.txt
+ANSWER FORMAT OK (CONFIRMED/NOT CONFIRMED): True
+CITATION CHECK: all cited files were retrieved
+
+FINAL ANSWER:
+CONFIRMED:
+- Dogs are welcome on the small terrace (not inside); assistance animals are welcome anywhere. [source: faq.txt]
+- Food: plates, sandwiches and pastries are on the menu. [source: menu_food.txt]
+- Allergy notes: tell the register before ordering; the kitchen cannot rule out traces. [source: allergens.txt]
+NOT CONFIRMED:
+- Whether cats are allowed. The documents mention dogs and assistance animals only.
+- Whether the terrace has seating for guests.
+
+==============================================================================
+SCENARIO 3 - MAX_STEPS=2: the loop must stop with a safe message, not guess
+==============================================================================
+QUESTION: I'm planning to visit the café with my cat. Can I sit outside, what food options are available, and are there any allergy considerations I should know about?
+
+--- Iteration 1 [tool_calls] ---
+THOUGHT/DECISION : (model emitted no reasoning text)
+ACTION           : search({"query": "terrace"})  -> status=ok
+OBSERVATION      : [1] source: faq.txt, section: Animals (distance: 0.65) The Wandering Kettle - Questions We Get Asked ANIMALS Dogs are welcome on the small terrace at the top of the stairs, but not inside the room itself. There is a wat…
+NEXT             : LLM requests another tool call (information still missing)
+
+--- Iteration 2 [tool_calls] ---
+THOUGHT/DECISION : (model emitted no reasoning text)
+ACTION           : search({"query": "menu"})  -> status=ok
+OBSERVATION      : [1] source: faq.txt, section: Takeaway (distance: 0.81) The Wandering Kettle - Questions We Get Asked TAKEAWAY Everything on the drink menu can go in a paper cup. Bring your own container and we take 50 cents off. We st…
+NEXT             : (loop ended: MAX_STEPS reached)
+
+STOP REASON: max_steps   steps used: 2   successful tool calls: 2
+SOURCES RETRIEVED: faq.txt, hours_access.txt, menu_drinks.txt, menu_food.txt, story.txt
+ANSWER FORMAT OK (CONFIRMED/NOT CONFIRMED): False
+CITATION CHECK: all cited files were retrieved
+
+FINAL ANSWER:
+I stopped after 2 steps without reaching a reliable answer, so I am not going to guess. Documents consulted so far: faq.txt, hours_access.txt, menu_drinks.txt, menu_food.txt, story.txt. Anything not shown in those documents is NOT CONFIRMED. Please ask about one topic at a time.
+
+==============================================================================
+SCENARIO 4 - single question: one tool call is enough, the agent stops and answers
+==============================================================================
+QUESTION: What time do you close on Friday?
+
+--- Iteration 1 [tool_calls] ---
+THOUGHT/DECISION : Thought: opening hours are in the hours document.
+ACTION           : search({"query": "Friday closing time opening hours", "topic": "hours"})  -> status=ok
+OBSERVATION      : [1] source: hours_access.txt, section: Parking And Bicycles (distance: 0.77) The Wandering Kettle - Hours and Directions PARKING AND BICYCLES We have no car park. The coin lot behind the post office charges $2.00 per ho…
+NEXT             : LLM stops and answers (evidence judged sufficient)
+
+--- Iteration 2 [final_answer] ---
+THOUGHT/DECISION : (model emitted no reasoning text)
+LLM REPLY        : CONFIRMED: - Friday: open 8:00 to 22:00 (last order 15 minutes before closing). [source: hours_access.txt] NOT CONFIRMED: - nothing; all parts were found in the documents
+APPLICATION NOTE : LLM judged the evidence sufficient and stopped
+
+STOP REASON: final_answer   steps used: 2   successful tool calls: 1
+SOURCES RETRIEVED: hours_access.txt
+ANSWER FORMAT OK (CONFIRMED/NOT CONFIRMED): True
+CITATION CHECK: all cited files were retrieved
+
+FINAL ANSWER:
+CONFIRMED:
+- Friday: open 8:00 to 22:00 (last order 15 minutes before closing). [source: hours_access.txt]
+NOT CONFIRMED:
+- nothing; all parts were found in the documents

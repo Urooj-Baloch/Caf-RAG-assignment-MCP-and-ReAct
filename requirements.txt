@@ -1,0 +1,8 @@
+# Runtime dependencies (mirrors pyproject.toml; use this OR `uv sync`).
+# For a smaller CPU-only torch:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+mcp>=2.0.0              # official MCP Python SDK, v2 (MCPServer, ClientSession)
+chromadb>=0.4.0         # vector database
+sentence-transformers>=2.2.0   # runs intfloat/multilingual-e5-small
+torch>=2.0.0
+ollama>=0.4.0           # Python client for the local Ollama LLM server
+python-dotenv>=1.0.0    # optional: loads .env
